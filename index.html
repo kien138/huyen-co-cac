@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Huyền Cơ Các · Đặt tên, số mệnh, ghép đôi, rút bài tây, xông đất</title>
 <meta name="description" content="Đặt tên con hợp mệnh, xem số mệnh theo ngày sinh, ghép đôi, rút bài tây, chọn tuổi xông đất và mở hàng đầu năm. Trò giải trí dựa trên thần số học, ngũ hành, can chi, cung hoàng đạo; không phải dự đoán hay tư vấn.">
-<meta name="web-ver" content="20261231g">
+<meta name="web-ver" content="20261231h">
 <meta name="theme-color" content="#2f3d88">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Huyền Cơ Các">
@@ -158,6 +158,7 @@ details.dt>summary:before{content:"▸";transition:transform .2s;color:var(--acc
 details.dt[open]>summary:before{transform:rotate(90deg)}
 details.dt>*:not(summary){padding:0 14px}
 details.dt>*:last-child{padding-bottom:12px}
+details.dt a{color:var(--gold2)}
 details.dt.s{border:0;background:none;margin:6px 0 0}
 details.dt.s>summary{padding:4px 0;font-size:12.5px;color:var(--acc)}
 details.dt.s>*:not(summary){padding:0}
@@ -268,6 +269,7 @@ details.dt.s>*:not(summary){padding:0}
   <div><label>Năm Tết</label><select id="x_nam"></select></div>
   <div><label id="x_l1">Ngày sinh gia chủ</label><input type="date" id="x_ns"></div>
   <div><label id="x_l2">Giới tính gia chủ</label><select id="x_gt"><option value="M">Nam</option><option value="F">Nữ</option></select></div>
+  <div><label>Độ tuổi người xông đất</label><select id="x_tuoi"><option value="20-65">Mọi lứa tuổi (20 đến 65)</option><option value="20-35">Trẻ (20 đến 35)</option><option value="36-50">Trung niên (36 đến 50)</option><option value="51-65">Lớn tuổi (51 đến 65)</option></select></div>
   <div id="x_dayw" hidden><label>Ngày dự định mở hàng</label><select id="x_ngay"></select></div>
   <div><label id="x_l3">Năm sinh người đã định xông đất (không bắt buộc)</label><input id="x_ung" type="text" inputmode="numeric" maxlength="40" placeholder="Ví dụ: 1990 hoặc 1988, 1992, 1995"></div>
  </div>
@@ -569,10 +571,10 @@ function doCard(){
 }
 
 /* --- Xông đất, mở hàng --- */
-/* Ngày mùng 1 Tết (dương lịch) 2027-2036, đối chiếu thư viện lịch âm và báo chí (6/2/2027 là thứ Bảy). Tháng Giêng coi là tháng Dần. */
-var TET={2027:[2,6],2028:[1,26],2029:[2,13],2030:[2,3],2031:[1,23],2032:[2,11],2033:[1,31],2034:[2,19],2035:[2,8],2036:[1,28]};
+/* Ngày mùng 1 Tết (dương lịch) 2027-2040, tính theo giờ trăng mới ở múi giờ Việt Nam UTC+7 (lịch Việt khác lịch Trung Quốc ở một số năm, ví dụ Tết 2030 là 2/2 ở Việt Nam, 3/2 ở Trung Quốc) và đối chiếu báo (6/2/2027 là thứ Bảy). Tháng Giêng coi là tháng Dần. */
+var TET={2027:[2,6],2028:[1,26],2029:[2,13],2030:[2,2],2031:[1,23],2032:[2,11],2033:[1,31],2034:[2,19],2035:[2,8],2036:[1,28],2037:[2,15],2038:[2,4],2039:[1,24],2040:[2,12]};
 var LUC6=[[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]],PHA6=[[0,9],[1,4],[2,11],[3,6],[5,8],[7,10]],HINH6=[[0,3],[2,5],[5,8],[2,8],[1,10],[10,7],[1,7]];
-var HYTHAN=['Đông Bắc','Tây Bắc','Tây Nam','Chính Nam','Đông Nam'],TTSTART=[2,11,8,5],THU=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+var HYTHAN=['Đông Bắc','Tây Bắc','Tây Nam','Chính Nam','Đông Nam'],TAITHAN=['Đông Nam','Đông Nam','Chính Đông','Chính Đông','Chính Bắc','Chính Nam','Tây Nam','Tây Nam','Chính Tây','Tây Bắc'],TTSTART=[2,11,8,5],THU=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
 function inPairs(L,a,b){for(var i=0;i<L.length;i++)if((L[i][0]===a&&L[i][1]===b)||(L[i][0]===b&&L[i][1]===a))return true;return false}
 function canY(Y){return((Y+6)%10+10)%10}
 function chiY(Y){return((Y+8)%12+12)%12}
@@ -613,6 +615,7 @@ function ungScore(B,G,T,hang){
  else if(zB===zT){pts-=10;avoid=true;bad.push('trùng tuổi năm mới '+CHI[zT]+' (dân gian gọi là phạm Thái Tuế, nhiều nhà ngại)')}
  else if(tamTai(zB,zT)){pts-=8;bad.push('đang trong 3 năm Tam Tai của tuổi '+CHI[zB])}
  else{var yr=chiRel(zB,zT);if(yr.good){pts+=6;why.push('tuổi '+CHI[zB]+' '+yr.txt+' với năm '+CHI[zT])}}
+ var eT=napY(T).e;if(nt.e===eT||sinh(nt.e)===eT||sinh(eT)===nt.e){pts+=4;why.push('mệnh '+nt.e+' hợp mệnh năm '+eT)}else if(khac(nt.e)===eT||khac(eT)===nt.e){pts-=3;bad.push('mệnh '+nt.e+' chưa thuận mệnh năm '+eT)}
  if([1,3,6,8].indexOf((T-B+1)%9)>=0){pts-=3;bad.push('tuổi mụ rơi vào Kim Lâu (một số phái mới tính)')}
  var s=Math.max(15,Math.min(98,Math.round(pts)));if(avoid)s=Math.min(s,40);
  return{B:B,s:s,avoid:avoid,why:why,bad:bad,name:CAN[cB]+' '+CHI[zB]+' ('+B+')',age:T-B,np:nt.n,e:nt.e,zB:zB,rel:r}}
@@ -622,6 +625,9 @@ function dayScore(di,zG,cG){
  if(hd){pts+=10;why.push('ngày hoàng đạo')}
  if(r.xung){pts-=40;bad.push('chi ngày '+CHI[di.z]+' xung tuổi '+CHI[zG]+' của chủ')}else if(r.good){pts+=Math.round(r.pts*.8);why.push('ngày '+CHI[di.z]+' '+r.txt+' với tuổi '+CHI[zG])}else if(r.badl){pts+=Math.round(r.pts*.6);bad.push('ngày '+CHI[di.z]+' '+r.txt+' với tuổi '+CHI[zG])}
  if(di.c%5===cG%5&&di.c!==cG){pts+=6;why.push('can ngày hợp can tuổi chủ')}else if(Math.abs(di.c-cG)===6){pts-=6;bad.push('can ngày xung can tuổi chủ')}
+ if(di.z===0){pts-=20;bad.push('ngày Tý là ngày Sát chủ dương của tháng Giêng, nhiều sách khuyên tránh khai trương')}
+ if(di.z===10){pts-=20;bad.push('ngày Tuất là ngày Thụ tử của tháng Giêng, nhiều sách khuyên tránh khai trương')}
+ if(di.z===8){pts-=15;bad.push('ngày Thân xung chi tháng Giêng là Dần (Nguyệt phá)')}
  if(di.n===3||di.n===7){pts-=12;bad.push('rơi vào ngày Tam Nương (mùng '+di.n+' âm lịch), nhiều người tránh khai trương')}
  if(di.n===5){pts-=8;bad.push('rơi vào ngày Nguyệt Kỵ (mùng 5 âm lịch), nhiều người tránh khai trương')}
  return{s:Math.max(15,Math.min(98,pts)),why:why,bad:bad,di:di,hd:hd}}
@@ -641,13 +647,14 @@ function doXong(){
  var Us=ungList(ung);if(ung&&!Us.length)return err(5,'Hãy nhập năm sinh gồm 4 chữ số, ví dụ 1990 hoặc 1988, 1992.');
  for(i=0;i<Us.length;i++)if(Us[i]<1900||Us[i]>T)return err(5,'Năm sinh '+Us[i]+' chưa hợp lệ (cần từ 1900 đến năm Tết đã chọn).');
  if(Us.length>5)return err(5,'Bạn nhập tối đa 5 năm sinh để so sánh.');
- if(!charge('x|'+[kieu,T,ns,gt,Us.join(','),ngay].join('|')))return;
+ if(!charge('x|'+[kieu,T,ns,gt,Us.join(','),ngay,gv('x_tuoi')].join('|')))return;
  /* tuổi gia chủ theo năm âm lịch (Tết), dùng ngày giữa năm để các phép tính khác bám đúng năm đó */
  var dn=parseDate(ns),LY=lunarYear(dn.y,dn.m,dn.d),P=profile(LY.y+'-06-15',null,gt),G=P.Y,zG=P.yz,cG=P.yc,zT=chiY(T),i,z;
  var lyNote=LY.y!==dn.y?'Gia chủ sinh ngày '+('0'+dn.d).slice(-2)+'/'+('0'+dn.m).slice(-2)+'/'+dn.y+', trước Tết '+dn.y+' nên tính là tuổi '+yname(LY.y)+' (dân gian tính tuổi theo năm âm lịch).':'';
  /* ứng viên: người từ 20 đến 65 tuổi, độ tuổi thường được mời xông đất, mở hàng */
  var all=[],best={};
- for(i=T-65;i<=T-20;i++){var u=ungScore(i,G,T,hang);all.push(u);if(!best[u.zB]||u.s>best[u.zB].s||(u.s===best[u.zB].s&&u.B>best[u.zB].B))best[u.zB]=u}
+ var ag=gv('x_tuoi').split('-'),amin=+ag[0],amax=+ag[1];
+ for(i=T-amax;i<=T-amin;i++){var u=ungScore(i,G,T,hang);all.push(u);if(!best[u.zB]||u.s>best[u.zB].s||(u.s===best[u.zB].s&&u.B>best[u.zB].B))best[u.zB]=u}
  var byChi=Object.keys(best).map(function(k){return best[k]}).sort(function(a,b){return b.s-a.s||b.B-a.B}),okChi=byChi.filter(function(u){return!u.avoid});
  var top3=okChi.slice(0,3),goodChi=okChi.filter(function(u){return u.s>=72}).slice(0,3);if(!goodChi.length)goodChi=top3;
  var avA=[],avB=[];
@@ -660,7 +667,7 @@ function doXong(){
  var allow=hang?[4,5,6,7,8,9]:[0,3,4,5],hrs=hdChi(day.z).filter(function(h){return allow.indexOf(h)>=0&&((h-zG+12)%12!==6)}).sort(function(a,b){var ga=chiRel(a,zG).good?1:0,gb=chiRel(b,zG).good?1:0;return gb-ga||((a||12)-(b||12))});
  var hrTxt=hrs.slice(0,3).map(function(h){return hrRange(h)+' (giờ '+CHI[h]+(h===0&&!hang?', ngay sau giao thừa':'')+')'}).join(', ')||'xem giờ hoàng đạo trong phần chi tiết';
  var mauHop=MAUEL[P.menh]+' (cùng mệnh '+P.menh+') hoặc '+MAUEL[mother(P.menh)]+' (hành '+mother(P.menh)+' sinh hành '+P.menh+')';
- var hy=HYTHAN[day.c%5],huongPhi=DONG.indexOf(P.cp)>=0?'Đông, Đông Nam, Nam, Bắc':'Tây, Tây Bắc, Tây Nam, Đông Bắc';
+ var hy=HYTHAN[day.c%5],tt=TAITHAN[day.c],huongPhi=DONG.indexOf(P.cp)>=0?'Đông, Đông Nam, Nam, Bắc':'Tây, Tây Bắc, Tây Nam, Đông Bắc';
  var dTxt=day.wd+' '+day.ds+'/'+day.y+', ngày '+CAN[day.c]+' '+CHI[day.z];
  var b0=top3[0],ttl=hang?'Mở hàng':'Xông đất';
  var Ucards=Us.map(function(u){return ungScore(u,G,T,hang)}).sort(function(a,b){return b.s-a.s||b.B-a.B}),Ucard=Ucards[0]||null;
@@ -668,7 +675,7 @@ function doXong(){
  if(hang){var bd=days[ci];
   rows.push(['Kết luận','Chủ cửa hàng tuổi <b>'+P.tuoi+'</b> (mệnh '+P.np+'). Năm '+yname(T)+': nên chọn <b>mùng '+day.n+' ('+day.ds+')</b>'+(ngay>0?' bạn đã chọn, ngày chấm <b>'+bd.s+'/100</b>':' (chấm <b>'+bd.s+'/100</b>)')+'; khách đầu tiên nên tuổi <b>'+goodChi.map(function(u){return CHI[u.zB]}).join(', ')+'</b>.']);
   rows.push(['Điểm tốt','Hợp nhất: <b>'+b0.name+'</b>, '+b0.s+' điểm'+(b0.why.length?'; '+b0.why[0]:'')+'. '+(bd.why.length?'Ngày '+CAN[day.c]+' '+CHI[day.z]+': '+bd.why[0]+'.':'')]);
-  rows.push(['Nên làm','Mở hàng vào giờ <b>'+hrTxt+'</b> ('+dTxt+'). Dân gian thường giữ không khí vui vẻ, niềm nở với vị khách đầu tiên.']);
+  rows.push(['Nên làm','Mở hàng vào giờ <b>'+hrTxt+'</b> ('+dTxt+'). Hướng Tài thần của ngày: <b>'+tt+'</b>. Dân gian thường giữ không khí vui vẻ, niềm nở với vị khách đầu tiên.']);
   rows.push(['Màu may mắn','Chủ cửa hàng nên mặc hoặc bày biện màu <b>'+mauHop+'</b>.'])}
  else{
   rows.push(['Kết luận','Gia chủ tuổi <b>'+P.tuoi+'</b> (mệnh '+P.np+'). Năm '+yname(T)+', nên chọn người tuổi <b>'+goodChi.map(function(u){return CHI[u.zB]}).join(', ')+'</b>; nên cân nhắc tránh tuổi '+avA.map(function(a){return a[0]}).join(', ')+'.']);
@@ -686,14 +693,14 @@ function doXong(){
  if(hang){var ord=days.slice().sort(function(a,b){return b.s-a.s||a.di.n-b.di.n}).slice(0,isPro()?10:3);h+='<h2>'+(isPro()?'Điểm đủ 10 ngày đầu năm':'Ba ngày đẹp nhất để mở hàng')+'</h2>'+ord.map(function(d){var di=d.di;return'<div class="namecard"><div class="score">'+d.s+'</div><div><div class="t">Mùng '+di.n+' <small>('+di.wd+' '+di.ds+', ngày '+CAN[di.c]+' '+CHI[di.z]+')</small></div><div class="d">'+(d.why.length?'Tốt: '+d.why.join('; ')+'.':'Không có điểm cộng nổi bật.')+(d.bad.length?' Lưu ý: '+d.bad.join('; ')+'.':'')+'</div></div></div>'}).join('')}
  h+='<h2>Tuổi nên tránh</h2><p>'+(avA.length?avA.map(function(a){return'<b>'+a[0]+'</b> ('+a[1]+')'}).join('; ')+'.':'Không có tuổi nào xung với gia chủ hoặc năm mới.')+'</p><p style="color:var(--mute);font:13px system-ui">Đây là quan niệm dân gian về con giáp, không phải đánh giá con người. Bạn cứ chọn người mà gia đình quý mến, vui vẻ và khỏe mạnh.</p>';
  if(!isPro())h+='<div class="cta">Mở khóa để xem top 10 tuổi, bảng đủ 12 con giáp'+(hang?', điểm đủ 10 ngày mùng 1 đến mùng 10':'')+' và tải thẻ không dấu mờ.</div>';
- var det='<h2>Ngày, giờ và hướng</h2><p>Ngày '+(hang?'mở hàng':'xông đất')+': <b>'+dTxt+'</b>.'+(hang?'':' Tết Nguyên Đán '+yname(T)+' rơi vào '+d1.wd+' '+d1.ds+'/'+d1.y+'.')+'</p><p>Giờ hoàng đạo của ngày: '+hdChi(day.z).map(function(h2){return hrRange(h2)+' ('+CHI[h2]+')'+((h2-zG+12)%12===6?' [xung tuổi '+CHI[zG]+']':'')}).join(', ')+'. Web ưu tiên giờ hợp tuổi chủ và bỏ giờ xung tuổi chủ.</p><p>Hướng Hỷ thần của ngày '+CAN[day.c]+': <b>'+hy+'</b>. Hướng hợp cung phi '+P.cpName+' ('+P.huong+'): '+huongPhi+'. Dân gian lấy hướng để chọn lối ra khỏi nhà hoặc hướng đến cửa, chỉ để tham khảo.</p>';
+ var det='<h2>Ngày, giờ và hướng</h2><p>Ngày '+(hang?'mở hàng':'xông đất')+': <b>'+dTxt+'</b>.'+(hang?'':' Tết Nguyên Đán '+yname(T)+' rơi vào '+d1.wd+' '+d1.ds+'/'+d1.y+'.')+'</p><p>Giờ hoàng đạo của ngày: '+hdChi(day.z).map(function(h2){return hrRange(h2)+' ('+CHI[h2]+')'+((h2-zG+12)%12===6?' [xung tuổi '+CHI[zG]+']':'')}).join(', ')+'. Web ưu tiên giờ hợp tuổi chủ và bỏ giờ xung tuổi chủ.</p><p>Hướng Hỷ thần của ngày '+CAN[day.c]+': <b>'+hy+'</b>. Hướng Tài thần: <b>'+tt+'</b> (theo bảng lịch vạn niên Việt Nam phổ biến; có sách như Hiệp Kỷ Biện Phương ghi khác, bạn nên đối chiếu với lịch nhà mình dùng). Hướng hợp cung phi '+P.cpName+' ('+P.huong+'): '+huongPhi+'. Dân gian lấy hướng để chọn lối ra khỏi nhà hoặc hướng đến cửa, chỉ để tham khảo.</p>';
  det+='<h2>Màu sắc và tập quán</h2><p>Màu hợp mệnh '+P.menh+' của gia chủ: <b>'+mauHop+'</b>. Dân gian hay chọn áo, bao lì xì và cách bày biện theo các màu này; đây chỉ là gợi ý cho vui.</p><p>'+(hang?'Tập quán đầu năm ở cửa hàng: dọn dẹp sạch sẽ từ trước Tết, mở cửa đúng giờ đã chọn, niềm nở với vị khách đầu tiên, không tranh cãi, và nhiều người giữ lại tờ tiền đầu tiên làm lộc.':'Tập quán xông đất: gia chủ nên báo trước và mời người đến (không để người lạ tình cờ bước vào), người đến nên vui vẻ, khỏe mạnh, nhà không có tang, chúc đầu năm bằng lời tốt đẹp và thường mang quà hoặc lì xì nhỏ.')+' Mỗi vùng miền có nét khác nhau, bạn cứ làm theo thói quen của gia đình.</p>'+(lyNote?'<h2>Cách tính tuổi gia chủ</h2><p>'+lyNote+'</p>':'');
  det+='<h2>Gia chủ và năm mới</h2><p>Gia chủ tuổi '+P.tuoi+', mệnh '+P.np+', cung phi '+P.cpName+'.'+(tamTai(zG,zT)?' Năm '+yname(T)+' nằm trong 3 năm Tam Tai của tuổi '+CHI[zG]+' theo quan niệm dân gian. Nhiều gia đình khi ấy muốn chọn người tuổi hợp mạnh cho yên tâm; đây chỉ là tập quán, không có cơ sở khoa học.':' Năm '+yname(T)+' không nằm trong năm Tam Tai của tuổi '+CHI[zG]+'.')+' Kim Lâu và Hoang Ốc thường chỉ xét khi làm nhà hoặc cưới hỏi nên web không trừ điểm gia chủ vì hai mục này.</p>';
  if(isPro()){det+='<h2>Điểm của đủ 12 con giáp</h2>'+byChi.map(function(u){return'<p><b>'+CHI[u.zB]+'</b>: '+u.s+' điểm ('+ratingOf(u.s).toLowerCase()+'), tuổi đẹp nhất '+esc(u.name)+'. Quan hệ với tuổi gia chủ: '+u.rel.txt+'.'+(u.avoid?' Nên cân nhắc tránh: '+u.bad.join('; ')+'.':'')+'</p>'}).join('');}
  if(avB.length)det+='<p>Tuổi ít hợp nhẹ với gia chủ: '+avB.map(function(a){return a[0]+' ('+a[1]+')'}).join('; ')+'.</p>';
- det+='<p style="color:var(--mute);font:13px/1.65 system-ui"><b>Phương pháp.</b> Web gom các tiêu chí phổ biến trong dân gian: (1) địa chi: tam hợp và lục hợp là hợp, tứ hành xung nên tránh, hại, hình, phá là kém; (2) thiên can hợp (Giáp-Kỷ, Ất-Canh, Bính-Tân, Đinh-Nhâm, Mậu-Quý) hoặc xung (Giáp-Canh, Ất-Tân, Bính-Nhâm, Đinh-Quý); (3) nạp âm ngũ hành tương sinh, tương khắc'+(hang?' (mở hàng ưu tiên người mua có mệnh sinh cho mệnh chủ)':'')+'; (4) với năm mới: tránh tuổi xung năm, trùng năm hoặc đang năm Tam Tai, Kim Lâu trừ nhẹ; (5) giờ hoàng đạo theo chi của ngày, hướng Hỷ thần theo can của ngày'+(hang?'; ngày Tam Nương và Nguyệt Kỵ bị trừ điểm':'')+'. Các phái chấm khác nhau, web chọn theo số đông, nên điểm chỉ để tham khảo. Web không phân biệt giới tính người xông đất. Hướng Tài thần chưa đưa vào vì các bảng tra không thống nhất. Tham khảo bài tổng hợp công khai của xemlicham.com, wiki.batdongsan.com.vn, fptshop.com.vn, luatminhkhue.vn; ngày Tết đối chiếu lịch âm và thuvienphapluat.vn.</p>';
+ det+='<p style="color:var(--mute);font:13px/1.65 system-ui"><b>Phương pháp.</b> Web gom các tiêu chí phổ biến trong dân gian: (1) địa chi: tam hợp và lục hợp là hợp, tứ hành xung nên tránh, hại, hình, phá là kém; (2) thiên can hợp (Giáp-Kỷ, Ất-Canh, Bính-Tân, Đinh-Nhâm, Mậu-Quý) hoặc xung (Giáp-Canh, Ất-Tân, Bính-Nhâm, Đinh-Quý); (3) nạp âm ngũ hành tương sinh, tương khắc'+(hang?' (mở hàng ưu tiên người mua có mệnh sinh cho mệnh chủ)':'')+'; (4) với năm mới: tránh tuổi xung năm, trùng năm hoặc đang năm Tam Tai, mệnh hợp mệnh năm cộng nhẹ, Kim Lâu trừ nhẹ; (5) giờ hoàng đạo theo chi của ngày, hướng Hỷ thần và Tài thần theo can của ngày. Các phái chấm khác nhau, web chọn theo số đông, nên điểm chỉ để tham khảo. Web không phân biệt giới tính người xông đất. Hoang Ốc không được tính vì các sách tính khác nhau và mục này chủ yếu dùng khi làm nhà. Tài thần chọn theo bảng lịch Việt phổ biến, nhưng các sách ghi không thống nhất.'+(hang?' Ngày Sát chủ dương, Thụ tử (theo bảng xemlicham.com), Nguyệt phá, Tam Nương và Nguyệt Kỵ đều bị trừ điểm khi chọn ngày mở hàng.':'')+' Bạn có thể tự đối chiếu: <a href="https://www.xemlicham.com/tuoi-xong-dat/2027" target="_blank" rel="noopener">xemlicham.com</a>, <a href="https://wiki.batdongsan.com.vn/wiki/tuoi-hop-xong-dat-788913" target="_blank" rel="noopener">wiki.batdongsan.com.vn</a>, <a href="https://fptshop.com.vn/tin-tuc/for-gamers/xuat-hanh-dau-nam-2027-218269" target="_blank" rel="noopener">fptshop.com.vn</a>, <a href="https://vugioi.com/bai-viet/huong-xuat-hanh-2027" target="_blank" rel="noopener">vugioi.com</a>; ngày Tết: <a href="https://thuvienphapluat.vn/hoi-dap-phap-luat/tet-2027-vao-ngay-nao-tet-2027-nam-con-gi-138079418.html" target="_blank" rel="noopener">thuvienphapluat.vn</a>.</p>';
  h+='<details class="dt"><summary>Xem chi tiết: giờ, hướng, gia chủ và phương pháp</summary>'+det+'</details>';
- var c=cardBlock('cv5',{theme:5,kicker:ttl.toUpperCase()+' ĐẦU NĂM '+T,title:'Tết '+yname(T),sub:'Gia chủ tuổi '+P.tuoi+' · '+P.np,rows:[[hang?'Ngày mở hàng':'Mùng 1',dTxt],['Tuổi nên chọn',top3.map(function(u){return u.name}).join(' · ')],['Nên cân nhắc tránh',avA.map(function(a){return a[0]}).join(', ')||'Không có'],['Giờ gợi ý',hrTxt],['Hướng Hỷ thần',hy],['Màu hợp mệnh',MAUEL[P.menh]+', '+MAUEL[mother(P.menh)]]]});
+ var c=cardBlock('cv5',{theme:5,kicker:ttl.toUpperCase()+' ĐẦU NĂM '+T,title:'Tết '+yname(T),sub:'Gia chủ tuổi '+P.tuoi+' · '+P.np,rows:[[hang?'Ngày mở hàng':'Mùng 1',dTxt],['Tuổi nên chọn',top3.map(function(u){return u.name}).join(' · ')],['Nên cân nhắc tránh',avA.map(function(a){return a[0]}).join(', ')||'Không có'],['Giờ gợi ý',hrTxt],['Hỷ thần · Tài thần',hy+' · '+tt],['Màu hợp mệnh',MAUEL[P.menh]+', '+MAUEL[mother(P.menh)]]]});
  show(5,h,c)
 }
 (function(){var s=document.getElementById('x_nam'),dt=new Date(),k;Object.keys(TET).forEach(function(y){var o=document.createElement('option');o.value=y;o.textContent='Tết '+yname(+y)+' '+y;s.appendChild(o)});
